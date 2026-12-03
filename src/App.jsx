@@ -188,7 +188,13 @@ function Story({ story, index }) {
     <section id={story.id} className={`story ${story.className}`} data-story={index + 1} data-scroll-timeline={timing ? `${timing.scrollScreens} screens` : undefined}>
       {(story.id === 'google' || story.id === 'experian') && <div className="story-background" aria-hidden="true" />}
       {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={story.id === 'experian' || index < 2 ? 'eager' : 'lazy'} /></div>}
-      {(story.id === 'google' || story.id === 'experian') && <div className="story-white-layer" aria-hidden="true" />}
+      {story.id === 'google' && (
+        <div className="story-white-layer" aria-hidden="true">
+          <span className="story-white-door story-white-door--left" />
+          <span className="story-white-door story-white-door--right" />
+        </div>
+      )}
+      {story.id === 'experian' && <div className="story-white-layer" aria-hidden="true" />}
       <div className="story-shade" aria-hidden="true" />
       <div className="story-copy">
         <StoryHeading story={story} />
@@ -238,6 +244,8 @@ export default function App() {
       const googleSection = document.getElementById('google');
       if (googleTrack && googleSection) {
         const whiteLayer = googleSection.querySelector('.story-white-layer');
+        const leftDoor = whiteLayer.querySelector('.story-white-door--left');
+        const rightDoor = whiteLayer.querySelector('.story-white-door--right');
         const title = googleSection.querySelector('.story-copy h2');
         const credit = googleSection.querySelector('.story-credit');
         const cue = googleSection.querySelector('.down-cue');
@@ -251,12 +259,12 @@ export default function App() {
             invalidateOnRefresh: true,
           },
         });
-        opening.set(whiteLayer, { rotationY: 90, transformOrigin: '0% 50%' }, 0);
+        opening.set([leftDoor, rightDoor], { xPercent: (index) => index === 0 ? -100 : 100 }, 0);
         opening.set(title, { autoAlpha: 0, y: 22, color: '#fff' }, 0);
         if (credit) opening.set(credit, { autoAlpha: 0, y: 16 }, 0);
         opening.to(title, { autoAlpha: 1, y: 0, duration: 0.15, ease: 'none' }, 0.25);
         if (credit) opening.to(credit, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'none' }, 0.35);
-        opening.to(whiteLayer, { rotationY: 0, duration: 0.2, ease: 'power2.inOut' }, 0.7);
+        opening.to([leftDoor, rightDoor], { xPercent: 0, duration: 0.2, ease: 'power2.inOut' }, 0.7);
         opening.to(title, { color: '#D1D5DB', autoAlpha: 0.32, yPercent: -5, duration: 0.2, ease: 'none' }, 0.72);
         opening.to(title, { autoAlpha: 0, yPercent: -12, duration: 0.1, ease: 'none' }, 0.9);
         if (credit) opening.to(credit, { autoAlpha: 0, y: -14, duration: 0.2, ease: 'none' }, 0.7);
