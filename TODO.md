@@ -1,7 +1,7 @@
-# TODO
+# Portfolio
 
-- [x] Recreate the original introduction and navigation. The homepage should preserve the original navigation labels (Home, Portfolio, About, Journal, Music), the “Matthew Solis” heading, and the original role statement: “I’m a multidisciplinary designer with a focus on digital product design.” Navigation must adapt to mobile, open/close accessibly, and link to the corresponding original site sections.
-- [x] Recreate the full-screen portfolio story sequence in the archived order. Preserve the exact copy: “Currently making digital collaboration intuitive and accessible for all” / “At Google”; “Balancing business outcomes with delightful user experience, I've solved complex problems that impact people across the world”; “Architected a product to catch cyber criminals” / “At Experian Fraud & Identity”; “Launched an aerospace start up from the ground up” / “at Honeywell Greenhouse Ventures”; “Helped international airlines manage flight operations” / “At Honeywell Aerospace”; “Captured the spirit of rock & roll” / “At Fender Musical Instruments Corporation”; and “that's only the beginning.” Use the matching original project images from the source or original public uploads.
-- [x] Preserve the fullscreen composition and responsive behavior. Each story frame should use the viewport as its canvas, maintain the source’s distinctive image-to-copy compositions, adjust typography and crop for narrow screens, and support a usable keyboard/touch experience.
-- [x] Implement the original storytelling interactions. Scroll progression should reveal the story copy and imagery in sequence with restrained motion; navigation and calls to action should work, including the “See all work” portfolio link and downward navigation cues where shown.
-- [x] Recreate the closing/footer content. Include Matthew Solis’s role, the exact Carl Sagan quote (“Somewhere, something incredible is waiting to be known.” - Carl Sagan), plus the source’s LinkedIn, email, Instagram, and YouTube contact links.
+- [x] Use Sanu Mondal's name and UX/UI designer title in the introduction, footer, page title, and metadata.
+- [x] Remove the legacy logo and external profile links.
+- [x] Add local navigation for Home, Experience, Projects, About, and Contact.
+- [x] Keep existing story assets, scroll animations, and responsive menu behavior.
+- [x] Link the closing call to action back to the project section.

@@ -5,7 +5,6 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const scrollTimelines = {
-  google: { fixStart: 5500, fixEnd: 7800, titleAt: 3, exitAt: 7.5 },
   'point-of-view': { fixStart: 2800, fixEnd: 4800, titleAt: 0.5, exitAt: 4.1 },
   experian: { fixStart: 3000, fixEnd: 6000, titleAt: 2.5, exitAt: 5.7 },
   greenhouse: { fixStart: 3000, fixEnd: 7000, titleAt: 3, exitAt: 6.8 },
@@ -15,16 +14,17 @@ const scrollTimelines = {
 
 const links = [
   { label: 'Home', href: '#home' },
-  { label: 'Portfolio', href: 'https://matthewsolis.com/portfolio/' },
-  { label: 'About', href: 'https://matthewsolis.com/solis101-2/' },
-  { label: 'Journal', href: 'https://matthewsolis.com/the-journal/' },
-  { label: 'Music', href: 'https://matthewsolis.com/music-2/' },
+  { label: 'Experience', href: '#google' },
+  { label: 'Projects', href: '#experian' },
+  { label: 'About', href: '#point-of-view' },
+  { label: 'Contact', href: '#contact' },
 ];
 
 const stories = [
   {
     id: 'google', className: 'story-google', image: '/assets/google-workspace.png',
     title: 'Currently simplifying workforce operations and timesheet management for Singapore healthcare (1FSS).',
+    titleLines: ['Currently simplifying workforce', 'operations and timesheet management', 'for Singapore healthcare (1FSS).'],
     credit: 'At Google', alt: 'Google Workspace product screens arranged against a vivid blue background',
   },
   {
@@ -57,10 +57,6 @@ const stories = [
   },
 ];
 
-function ExternalLink({ href, children, className = '' }) {
-  return <a className={className} href={href} target="_blank" rel="noreferrer">{children}</a>;
-}
-
 function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -74,9 +70,6 @@ function Header() {
 
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}${open ? ' menu-open' : ''}`}>
-      <a href="#home" className="brand" aria-label="Matthew Solis home" onClick={() => setOpen(false)}>
-        <img src="/assets/personal-logo.svg" alt="Matthew Solis" />
-      </a>
       <button className="menu-toggle" type="button" aria-expanded={open} aria-controls="site-navigation" aria-label={open ? 'Close navigation' : 'Open navigation'} onClick={() => setOpen(!open)}>
         <span /><span />
       </button>
@@ -130,6 +123,7 @@ function DownCue({ target }) {
 
 
 function StoryHeading({ story }) {
+  if (story.titleLines) return <h2>{story.titleLines.map((line, index) => <span className="story-title-line" key={`${line}-${index}`}>{line}</span>)}</h2>;
   if (story.id !== 'point-of-view') return <h2>{story.title}</h2>;
   return (
     <h2 aria-label={story.title}>
@@ -148,28 +142,31 @@ function StoryHeading({ story }) {
 
 function Story({ story, index }) {
   const timing = scrollTimelines[story.id];
-  return (
+  const section = (
     <section id={story.id} className={`story ${story.className}`} data-story={index + 1} data-scroll-timeline={timing ? `${timing.fixStart}-${timing.fixEnd}` : undefined}>
       {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={story.id === 'experian' || index < 2 ? 'eager' : 'lazy'} /></div>}
       <div className="story-shade" aria-hidden="true" />
       <div className="story-copy">
         <StoryHeading story={story} />
         {story.credit && <p className="story-credit">{story.credit}</p>}
-        {story.id === 'the-beginning' && <a href="https://matthewsolis.com/portfolio/" className="see-work">See all work <span aria-hidden="true">→</span></a>}
+        {story.id === 'the-beginning' && <a href="#experian" className="see-work">Explore projects <span aria-hidden="true">→</span></a>}
       </div>
       {index < stories.length - 1 && <DownCue target={stories[index + 1].id} />}
     </section>
   );
+
+  if (story.id === 'google') return <div className="story-track-google" data-story-track="google">{section}</div>;
+  return section;
 }
 
 function Footer() {
   return (
     <footer className="site-footer" id="contact">
-      <div className="footer-topline"><span>Matthew Solis</span><span>Product Designer</span></div>
+      <div className="footer-topline"><span>Sanu Mondal</span><span>UX/UI Designer</span></div>
       <div className="footer-main">
         <div className="footer-identity">
-          <h2>Matthew Solis</h2>
-          <p>Multidisciplinary designer with a focus on digital product design</p>
+          <h2>Sanu Mondal</h2>
+          <p>I turn complex business workflows into products people use every day.</p>
         </div>
         <div className="footer-quote">
           <p>“Somewhere, something incredible is waiting to be known.”</p>
@@ -177,11 +174,7 @@ function Footer() {
         </div>
       </div>
       <div className="footer-bottom">
-        <ExternalLink href="https://www.linkedin.com/in/solisdesign/">LinkedIn</ExternalLink>
-        <a href="mailto:matthew.d.solis@gmail.com">matthew.d.solis@gmail.com</a>
-        <ExternalLink href="https://www.instagram.com/soul_ease/">Instagram</ExternalLink>
-        <ExternalLink href="https://www.youtube.com/channel/UCb4HSDGKmrzIUYXx-k2k1Pw">YouTube</ExternalLink>
-        <span className="copyright">© Matthew Solis</span>
+        <span className="copyright">© Sanu Mondal</span>
       </div>
     </footer>
   );
@@ -197,6 +190,39 @@ export default function App() {
       const intro = document.querySelector('.intro-screen');
       gsap.fromTo(intro.querySelector('.intro-name'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.15, delay: 0.12, ease: 'power3.out' });
       gsap.fromTo(intro.querySelector('.intro-title'), { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.5, delay: 0.32, ease: 'power3.out' });
+
+      const googleTrack = document.querySelector('.story-track-google');
+      const googleSection = document.getElementById('google');
+      if (googleTrack && googleSection) {
+        const card = googleSection.querySelector('.story-art');
+        const image = card.querySelector('img');
+        const title = googleSection.querySelector('.story-copy h2');
+        const credit = googleSection.querySelector('.story-credit');
+        const cue = googleSection.querySelector('.down-cue');
+        const opening = gsap.timeline({
+          scrollTrigger: {
+            trigger: googleTrack,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: true,
+            invalidateOnRefresh: true,
+          },
+        });
+        opening.set(googleSection, { backgroundColor: '#fff' }, 0);
+        opening.set(card, { scale: 0.88, borderRadius: 24, transformOrigin: '50% 50%' }, 0);
+        opening.set(image, { yPercent: 3, scale: 1, clipPath: 'none' }, 0);
+        opening.set(title, { autoAlpha: 0, y: 22, color: '#fff' }, 0);
+        if (credit) opening.set(credit, { autoAlpha: 0, y: 16 }, 0);
+        opening.to(card, { scale: 1, borderRadius: 0, duration: 0.3, ease: 'none' }, 0);
+        opening.to(title, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'none' }, 0);
+        if (credit) opening.to(credit, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'none' }, 0.18);
+        opening.to(image, { yPercent: -9, duration: 0.35, ease: 'none' }, 0.3);
+        opening.to(card, { autoAlpha: 0, yPercent: -5, duration: 0.35, ease: 'none' }, 0.65);
+        opening.to(googleSection, { backgroundColor: 'rgba(255,255,255,0)', duration: 0.35, ease: 'none' }, 0.65);
+        opening.to(title, { color: '#B0B0B0', autoAlpha: 0, yPercent: -38, duration: 0.35, ease: 'none' }, 0.65);
+        if (credit) opening.to(credit, { autoAlpha: 0, y: -14, duration: 0.25, ease: 'none' }, 0.65);
+        if (cue) opening.to(cue, { autoAlpha: 0, y: 18, duration: 0.2, ease: 'none' }, 0.78);
+      }
 
       Object.entries(scrollTimelines).forEach(([id, config]) => {
         const section = document.getElementById(id);
@@ -228,17 +254,17 @@ export default function App() {
             invalidateOnRefresh: true,
           },
         });
-        tl.set(title, { autoAlpha: 0, y: id === 'point-of-view' ? 0 : id === 'honeywell' ? 200 : 20, x: id === 'point-of-view' ? 200 : 0 }, 0);
+        tl.set(title, { autoAlpha: id === 'point-of-view' ? 0.35 : 0, y: id === 'point-of-view' ? 0 : id === 'honeywell' ? 200 : 20, x: 0, ...(id === 'point-of-view' ? { color: '#9CA3AF' } : {}) }, 0);
         if (credit) tl.set(credit, { autoAlpha: 0, y: 20 }, 0);
         const statementChars = id === 'point-of-view' ? title.querySelectorAll('.story-char') : [];
-        if (statementChars.length) tl.set(statementChars, { autoAlpha: 0 }, 0);
+        if (statementChars.length) tl.set(statementChars, { autoAlpha: 0.35, color: '#9CA3AF' }, 0);
         if (artwork) {
           tl.set(artwork, { scale: preserveImageFrame ? 1 : id === 'google' || id === 'fender' ? 1.2 : 1.12, yPercent: id === 'honeywell' ? 0 : 3, clipPath: preserveImageFrame ? 'none' : imageReveal?.[0] ?? 'none' }, 0);
           tl.to(artwork, { scale: 1, yPercent: 0, clipPath: preserveImageFrame ? 'none' : imageReveal?.[1] ?? 'none', duration: total * 0.78, ease: 'none' }, 0);
         }
         if (shade) tl.fromTo(shade, { opacity: 0.35 }, { opacity: 0.85, duration: total * 0.72, ease: 'none' }, 0);
-        tl.to(title, { autoAlpha: 1, y: 0, x: 0, duration: id === 'google' ? 1 : 3, ease: id === 'point-of-view' ? 'power4.out' : 'power2.out' }, config.titleAt);
-        if (statementChars.length) tl.to(statementChars, { autoAlpha: 1, duration: 0.5, ease: 'power3.inOut', stagger: 0.02 }, config.titleAt);
+        tl.to(title, { autoAlpha: 1, y: 0, x: 0, ...(id === 'point-of-view' ? { color: '#1d1e20' } : {}), duration: 3, ease: id === 'point-of-view' ? 'power4.out' : 'power2.out' }, config.titleAt);
+        if (statementChars.length) tl.to(statementChars, { autoAlpha: 1, color: '#1d1e20', duration: 0.5, ease: 'power3.inOut', stagger: 0.02 }, config.titleAt);
         if (credit) tl.to(credit, { autoAlpha: 1, y: 0, duration: 1, ease: 'power2.out' }, config.titleAt + 0.45);
         if (id === 'honeywell') {
           tl.to(title, { xPercent: -100, duration: 2, ease: 'power2.inOut' }, 5.4);
@@ -290,7 +316,7 @@ export default function App() {
       <main>
         <section className="intro-screen" id="home">
           <div className="intro-inner">
-            <p className="intro-name reveal">Matthew Solis</p>
+            <p className="intro-name reveal">Sanu Mondal</p>
             <h1 className="intro-title reveal">I turn complex business<br />workflows into products<br />people use every day.</h1>
           </div>
           <DownCue target="google" />
