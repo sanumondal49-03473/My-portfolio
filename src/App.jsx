@@ -24,16 +24,16 @@ const links = [
 const stories = [
   {
     id: 'google', className: 'story-google', image: '/assets/google-workspace.png',
-    title: 'Currently making digital collaboration intuitive and accessible for all',
+    title: 'Currently simplifying workforce operations and timesheet management for Singapore healthcare (1FSS).',
     credit: 'At Google', alt: 'Google Workspace product screens arranged against a vivid blue background',
   },
   {
     id: 'point-of-view', className: 'story-statement',
-    title: "Balancing business outcomes with delightful user experience, I've solved complex problems that impact people across the world",
+    title: "Balancing business outcomes with delightful user experience",
   },
   {
     id: 'experian', className: 'story-experian', image: '/assets/fraudnet.jpg',
-    title: 'Architected a product to catch cyber criminals', credit: 'At Experian Fraud & Identity',
+    title: 'Launched an E-commerce startup from the ground up', credit: 'At Experian Fraud & Identity',
     alt: 'Experian FraudNet portfolio project visual',
   },
   {
@@ -290,7 +290,7 @@ export default function App() {
         <section className="intro-screen" id="home">
           <div className="intro-inner">
             <p className="intro-name reveal">Matthew Solis</p>
-            <h1 className="intro-title reveal">I’m a multidisciplinary designer with a focus on digital product design.</h1>
+            <h1 className="intro-title reveal">I turn complex business<br />workflows into products<br />people use every day.</h1>
           </div>
           <DownCue target="google" />
           <span className="intro-index">01 / 08</span>
