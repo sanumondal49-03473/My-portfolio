@@ -5,11 +5,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 gsap.registerPlugin(ScrollTrigger);
 
 const scrollTimelines = {
-  'point-of-view': { fixStart: 2800, fixEnd: 4800, titleAt: 0.5, exitAt: 4.1 },
-  experian: { fixStart: 3000, fixEnd: 6000, titleAt: 2.5, exitAt: 5.7 },
-  greenhouse: { fixStart: 3000, fixEnd: 7000, titleAt: 3, exitAt: 6.8 },
-  honeywell: { fixStart: 5000, fixEnd: 9700, titleAt: 1.2, exitAt: 9.4 },
-  fender: { fixStart: 5500, fixEnd: 7800, titleAt: 3, exitAt: 7.5 },
+  'point-of-view': { scrollScreens: 2.8, titleAt: 1.8, exitAt: 7.2 },
+  experian: { scrollScreens: 3, titleAt: 1.8, exitAt: 7.2 },
+  greenhouse: { scrollScreens: 3.1, titleAt: 1.8, exitAt: 7.2 },
+  honeywell: { scrollScreens: 3.2, titleAt: 1.8, exitAt: 7.2 },
+  fender: { scrollScreens: 3, titleAt: 1.8, exitAt: 7.2 },
 };
 
 const links = [
@@ -143,7 +143,7 @@ function StoryHeading({ story }) {
 function Story({ story, index }) {
   const timing = scrollTimelines[story.id];
   const section = (
-    <section id={story.id} className={`story ${story.className}`} data-story={index + 1} data-scroll-timeline={timing ? `${timing.fixStart}-${timing.fixEnd}` : undefined}>
+    <section id={story.id} className={`story ${story.className}`} data-story={index + 1} data-scroll-timeline={timing ? `${timing.scrollScreens} screens` : undefined}>
       {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={story.id === 'experian' || index < 2 ? 'eager' : 'lazy'} /></div>}
       <div className="story-shade" aria-hidden="true" />
       <div className="story-copy">
@@ -182,11 +182,10 @@ function Footer() {
 
 export default function App() {
   useLayoutEffect(() => {
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reducedMotion) return undefined;
-
-    let removeHoverListeners = () => {};
-    const context = gsap.context(() => {
+    const media = gsap.matchMedia();
+    media.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+      let removeHoverListeners = () => {};
+      const context = gsap.context(() => {
       const intro = document.querySelector('.intro-screen');
       gsap.fromTo(intro.querySelector('.intro-name'), { y: 24, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.15, delay: 0.12, ease: 'power3.out' });
       gsap.fromTo(intro.querySelector('.intro-title'), { y: 36, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 1.5, delay: 0.32, ease: 'power3.out' });
@@ -204,7 +203,7 @@ export default function App() {
             trigger: googleTrack,
             start: 'top top',
             end: 'bottom bottom',
-            scrub: true,
+            scrub: 0.45,
             invalidateOnRefresh: true,
           },
         });
@@ -213,15 +212,16 @@ export default function App() {
         opening.set(image, { yPercent: 3, scale: 1, clipPath: 'none' }, 0);
         opening.set(title, { autoAlpha: 0, y: 22, color: '#fff' }, 0);
         if (credit) opening.set(credit, { autoAlpha: 0, y: 16 }, 0);
-        opening.to(card, { scale: 1, borderRadius: 0, duration: 0.3, ease: 'none' }, 0);
-        opening.to(title, { autoAlpha: 1, y: 0, duration: 0.3, ease: 'none' }, 0);
-        if (credit) opening.to(credit, { autoAlpha: 1, y: 0, duration: 0.2, ease: 'none' }, 0.18);
-        opening.to(image, { yPercent: -9, duration: 0.35, ease: 'none' }, 0.3);
-        opening.to(card, { autoAlpha: 0, yPercent: -5, duration: 0.35, ease: 'none' }, 0.65);
-        opening.to(googleSection, { backgroundColor: 'rgba(255,255,255,0)', duration: 0.35, ease: 'none' }, 0.65);
-        opening.to(title, { color: '#B0B0B0', autoAlpha: 0, yPercent: -38, duration: 0.35, ease: 'none' }, 0.65);
-        if (credit) opening.to(credit, { autoAlpha: 0, y: -14, duration: 0.25, ease: 'none' }, 0.65);
-        if (cue) opening.to(cue, { autoAlpha: 0, y: 18, duration: 0.2, ease: 'none' }, 0.78);
+        opening.to(card, { scale: 1, borderRadius: 0, duration: 0.25, ease: 'none' }, 0);
+        opening.to(title, { autoAlpha: 1, y: 0, duration: 0.15, ease: 'none' }, 0.25);
+        if (credit) opening.to(credit, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'none' }, 0.35);
+        opening.to(image, { yPercent: -8, duration: 0.3, ease: 'none' }, 0.4);
+        opening.to(card, { scaleX: 0, duration: 0.2, ease: 'power2.inOut' }, 0.7);
+        opening.to(googleSection, { backgroundColor: 'rgba(255,255,255,0)', duration: 0.2, ease: 'none' }, 0.7);
+        opening.to(title, { color: '#D1D5DB', autoAlpha: 0.32, yPercent: -5, duration: 0.2, ease: 'none' }, 0.72);
+        opening.to(title, { autoAlpha: 0, yPercent: -12, duration: 0.1, ease: 'none' }, 0.9);
+        if (credit) opening.to(credit, { autoAlpha: 0, y: -14, duration: 0.2, ease: 'none' }, 0.7);
+        if (cue) opening.to(cue, { autoAlpha: 0, y: 18, duration: 0.15, ease: 'none' }, 0.78);
       }
 
       Object.entries(scrollTimelines).forEach(([id, config]) => {
@@ -231,10 +231,9 @@ export default function App() {
         const credit = section.querySelector('.story-credit');
         const artwork = section.querySelector('.story-art img');
         const shade = section.querySelector('.story-shade');
-        const range = config.fixEnd - config.fixStart;
-        const scrollDistance = Math.round(window.innerHeight * range / 1000);
-        const total = id === 'honeywell' ? 11 : 9;
+        const artFrame = section.querySelector('.story-art');
         const preserveImageFrame = id === 'experian';
+        const revealTarget = preserveImageFrame ? null : artwork;
         const imageReveal = {
           google: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
           experian: ['inset(100% 0 0 0)', 'inset(0 0 0 0)'],
@@ -247,34 +246,50 @@ export default function App() {
           scrollTrigger: {
             trigger: section,
             start: 'top top',
-            end: `+=${scrollDistance}`,
+            end: () => `+=${Math.round(window.innerHeight * (config.scrollScreens - 1))}`,
             pin: true,
-            scrub: 0.65,
+            scrub: 0.45,
             anticipatePin: 1,
             invalidateOnRefresh: true,
           },
         });
-        tl.set(title, { autoAlpha: id === 'point-of-view' ? 0.35 : 0, y: id === 'point-of-view' ? 0 : id === 'honeywell' ? 200 : 20, x: 0, ...(id === 'point-of-view' ? { color: '#9CA3AF' } : {}) }, 0);
+        const playhead = { progress: 0 };
+        tl.to(playhead, { progress: 1, duration: 10, ease: 'none' }, 0);
+        tl.set(title, { autoAlpha: id === 'point-of-view' ? 1 : 0, y: id === 'point-of-view' ? 0 : 24, x: 0, ...(id === 'point-of-view' ? { color: '#9CA3AF' } : {}) }, 0);
         if (credit) tl.set(credit, { autoAlpha: 0, y: 20 }, 0);
         const statementChars = id === 'point-of-view' ? title.querySelectorAll('.story-char') : [];
         if (statementChars.length) tl.set(statementChars, { autoAlpha: 0.35, color: '#9CA3AF' }, 0);
         if (artwork) {
-          tl.set(artwork, { scale: preserveImageFrame ? 1 : id === 'google' || id === 'fender' ? 1.2 : 1.12, yPercent: id === 'honeywell' ? 0 : 3, clipPath: preserveImageFrame ? 'none' : imageReveal?.[0] ?? 'none' }, 0);
-          tl.to(artwork, { scale: 1, yPercent: 0, clipPath: preserveImageFrame ? 'none' : imageReveal?.[1] ?? 'none', duration: total * 0.78, ease: 'none' }, 0);
+          tl.set(artwork, { scale: preserveImageFrame ? 1 : id === 'fender' ? 1.18 : 1.12, yPercent: 3 }, 0);
+          tl.to(artwork, { scale: 1, yPercent: 0, duration: 2.4, ease: 'none' }, 0);
         }
-        if (shade) tl.fromTo(shade, { opacity: 0.35 }, { opacity: 0.85, duration: total * 0.72, ease: 'none' }, 0);
-        tl.to(title, { autoAlpha: 1, y: 0, x: 0, ...(id === 'point-of-view' ? { color: '#1d1e20' } : {}), duration: 3, ease: id === 'point-of-view' ? 'power4.out' : 'power2.out' }, config.titleAt);
-        if (statementChars.length) tl.to(statementChars, { autoAlpha: 1, color: '#1d1e20', duration: 0.5, ease: 'power3.inOut', stagger: 0.02 }, config.titleAt);
-        if (credit) tl.to(credit, { autoAlpha: 1, y: 0, duration: 1, ease: 'power2.out' }, config.titleAt + 0.45);
-        if (id === 'honeywell') {
-          tl.to(title, { xPercent: -100, duration: 2, ease: 'power2.inOut' }, 5.4);
-          tl.to(title, { xPercent: -50, color: '#e5e5e5', duration: 1.5 }, 8);
-          tl.to(title, { autoAlpha: 0, duration: 1.25 }, config.exitAt);
-          if (credit) tl.to(credit, { autoAlpha: 0, duration: 0.8 }, 5.4);
-        } else {
-          tl.to(title, { autoAlpha: 0, y: id === 'point-of-view' ? -10 : -24, duration: 1.25 }, config.exitAt);
-          if (credit) tl.to(credit, { autoAlpha: 0, y: -12, duration: 0.8 }, config.exitAt + 0.1);
+        if (preserveImageFrame && artFrame) {
+          tl.set(artFrame, { scale: 0.88, borderRadius: 24, transformOrigin: '50% 50%' }, 0);
+          tl.to(artFrame, { scale: 1, borderRadius: 0, duration: 2.4, ease: 'none' }, 0);
         }
+        if (revealTarget) {
+          tl.set(revealTarget, { clipPath: imageReveal?.[0] ?? 'none' }, 0);
+          tl.to(revealTarget, { clipPath: imageReveal?.[1] ?? 'none', duration: 2.4, ease: 'none' }, 0);
+        }
+        if (shade) tl.fromTo(shade, { opacity: 0.3 }, { opacity: 0.72, duration: 2.2, ease: 'none' }, 0);
+        if (artwork) tl.to(artwork, { yPercent: -7, duration: 4, ease: 'none' }, 3);
+        tl.to(title, { autoAlpha: 1, y: 0, x: 0, ...(id === 'point-of-view' ? { color: '#1d1e20' } : {}), duration: 0.9, ease: 'power2.out' }, config.titleAt);
+        if (statementChars.length) tl.to(statementChars, { autoAlpha: 1, color: '#1d1e20', duration: 0.8, ease: 'power3.inOut', stagger: 0.012 }, config.titleAt);
+        if (credit) tl.to(credit, { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power2.out' }, config.titleAt + 0.55);
+        tl.to(section, { backgroundColor: '#fff', duration: 1.5, ease: 'none' }, config.exitAt);
+        if (artFrame && id === 'fender') {
+          tl.to(artFrame, { scaleX: 0, duration: 1.8, ease: 'power2.inOut', transformOrigin: '50% 50%' }, config.exitAt);
+        } else if (artFrame) {
+          tl.to(artFrame, { autoAlpha: 0, duration: 1.5, ease: 'none' }, config.exitAt);
+        }
+        tl.to(title, { ...(id === 'point-of-view' ? {} : { autoAlpha: 0.3 }), color: '#D1D5DB', y: -28, duration: 0.8, ease: 'none' }, config.exitAt);
+        tl.to(title, { ...(id === 'point-of-view' ? {} : { autoAlpha: 0 }), y: -72, duration: 1.1, ease: 'none' }, 8.9);
+        if (statementChars.length) {
+          tl.to(statementChars, { autoAlpha: 0.3, color: '#D1D5DB', duration: 0.8, ease: 'none' }, config.exitAt);
+          tl.to(statementChars, { autoAlpha: 0, duration: 1.1, ease: 'none' }, 8.9);
+        }
+        if (credit) tl.to(credit, { autoAlpha: 0, y: -18, duration: 0.8, ease: 'none' }, config.exitAt);
+        if (shade) tl.to(shade, { opacity: 0, duration: 1.5, ease: 'none' }, config.exitAt);
       });
 
       const endPanel = document.getElementById('the-beginning');
@@ -303,11 +318,56 @@ export default function App() {
       }
 
       ScrollTrigger.refresh();
+      });
+
+      const refreshAfterAssets = () => requestAnimationFrame(() => ScrollTrigger.refresh());
+      let active = true;
+      const refreshWhileActive = () => {
+        if (active) refreshAfterAssets();
+      };
+      const pendingImages = [...document.images].filter((image) => !image.complete);
+      pendingImages.forEach((image) => {
+        image.addEventListener('load', refreshWhileActive, { once: true });
+        image.addEventListener('error', refreshWhileActive, { once: true });
+      });
+      document.fonts?.ready.then(refreshWhileActive);
+
+      return () => {
+        active = false;
+        removeHoverListeners();
+        pendingImages.forEach((image) => {
+          image.removeEventListener('load', refreshWhileActive);
+          image.removeEventListener('error', refreshWhileActive);
+        });
+        context.revert();
+      };
     });
-    return () => {
-      removeHoverListeners();
-      context.revert();
-    };
+    return () => media.revert();
+  }, []);
+
+  useEffect(() => {
+    const media = gsap.matchMedia();
+    media.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+      const context = gsap.context(() => {
+        gsap.utils.toArray('.story').forEach((section) => {
+          const copy = section.querySelector('.story-copy');
+          if (!copy) return;
+          gsap.fromTo(copy, { autoAlpha: 0, y: 16 }, {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.7,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 75%',
+              toggleActions: 'play none none none',
+            },
+          });
+        });
+      });
+      return () => context.revert();
+    });
+    return () => media.revert();
   }, []);
 
   return (
