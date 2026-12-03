@@ -186,7 +186,9 @@ function Story({ story, index }) {
   const timing = scrollTimelines[story.id];
   const section = (
     <section id={story.id} className={`story ${story.className}`} data-story={index + 1} data-scroll-timeline={timing ? `${timing.scrollScreens} screens` : undefined}>
+      {story.id === 'google' && <div className="story-background" aria-hidden="true" />}
       {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={story.id === 'experian' || index < 2 ? 'eager' : 'lazy'} /></div>}
+      {story.id === 'google' && <div className="story-white-layer" aria-hidden="true" />}
       <div className="story-shade" aria-hidden="true" />
       <div className="story-copy">
         <StoryHeading story={story} />
@@ -235,8 +237,7 @@ export default function App() {
       const googleTrack = document.querySelector('.story-track-google');
       const googleSection = document.getElementById('google');
       if (googleTrack && googleSection) {
-        const card = googleSection.querySelector('.story-art');
-        const image = card.querySelector('img');
+        const whiteLayer = googleSection.querySelector('.story-white-layer');
         const title = googleSection.querySelector('.story-copy h2');
         const credit = googleSection.querySelector('.story-credit');
         const cue = googleSection.querySelector('.down-cue');
@@ -250,17 +251,13 @@ export default function App() {
             invalidateOnRefresh: true,
           },
         });
-        opening.set(googleSection, { backgroundColor: '#fff' }, 0);
-        opening.set(card, { scale: 0.88, borderRadius: 24, transformOrigin: '50% 50%' }, 0);
-        opening.set(image, { yPercent: 3, scale: 1, clipPath: 'none' }, 0);
+        opening.set(whiteLayer, { scaleX: 1, transformOrigin: '50% 50%' }, 0);
         opening.set(title, { autoAlpha: 0, y: 22, color: '#fff' }, 0);
         if (credit) opening.set(credit, { autoAlpha: 0, y: 16 }, 0);
-        opening.to(card, { scale: 1, borderRadius: 0, duration: 0.25, ease: 'none' }, 0);
+        opening.to(whiteLayer, { scaleX: 0, duration: 0.25, ease: 'none' }, 0);
         opening.to(title, { autoAlpha: 1, y: 0, duration: 0.15, ease: 'none' }, 0.25);
         if (credit) opening.to(credit, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'none' }, 0.35);
-        opening.to(image, { yPercent: -8, duration: 0.3, ease: 'none' }, 0.4);
-        opening.to(card, { scaleX: 0, duration: 0.2, ease: 'power2.inOut' }, 0.7);
-        opening.to(googleSection, { backgroundColor: 'rgba(255,255,255,0)', duration: 0.2, ease: 'none' }, 0.7);
+        opening.to(whiteLayer, { scaleX: 1, duration: 0.2, ease: 'power2.inOut' }, 0.7);
         opening.to(title, { color: '#D1D5DB', autoAlpha: 0.32, yPercent: -5, duration: 0.2, ease: 'none' }, 0.72);
         opening.to(title, { autoAlpha: 0, yPercent: -12, duration: 0.1, ease: 'none' }, 0.9);
         if (credit) opening.to(credit, { autoAlpha: 0, y: -14, duration: 0.2, ease: 'none' }, 0.7);

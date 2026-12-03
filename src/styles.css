@@ -110,16 +110,20 @@ button { font: inherit; }
 .story-copy h2 { margin: 0; font-size: clamp(42px, 6.45vw, 86px); line-height: .99; letter-spacing: -.045em; font-weight: 700; text-wrap: balance; }
 .story-credit { margin: 24px 0 0; font-size: 15px; font-weight: 400; letter-spacing: .015em; }
 .story-track-google { position: relative; width: 100%; height: 330svh; margin-bottom: -100svh; }
-.story-track-google > .story-google { position: sticky; top: 0; z-index: 2; height: 100svh; min-height: 0; background: #fff; }
-.story-google { color: #fff; }
-.story-google .story-art { background: #4285f4; transform-origin: center; will-change: transform, border-radius, opacity; }
-.story-google .story-art img { object-position: center center; will-change: transform; }
+.story-track-google > .story-google { position: sticky; top: 0; z-index: 2; height: 100svh; min-height: 0; background: transparent; }
+.story-google { color: #fff; background: transparent; }
+.story-google .story-background { position: absolute; inset: 0; z-index: 0; background: #4285f4; }
+.story-google .story-art { z-index: 1; background: transparent; }
+.story-google .story-art img { object-position: center center; }
+.story-google .story-white-layer { display: none; }
+.story-google .story-copy { position: relative; z-index: 3; }
+.story-google .down-cue { z-index: 4; }
 .story-google .story-shade { display: none; }
 .story-google .story-copy { width: min(100%, 1360px); align-self: start; padding-top: clamp(150px, 20vh, 210px); }
 .story-google .story-copy h2 { font-size: clamp(38px, 3.65vw, 54px); }
 .story-title-line { display: block; }
 @media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  .story-track-google .story-art { transform: scale(.88); border-radius: 24px; }
+  .story-google .story-white-layer { display: block; position: absolute; inset: 0; z-index: 2; background: #fff; transform: scaleX(1); transform-origin: center; will-change: transform; }
   .story-track-google .story-copy h2,
   .story-track-google .story-credit,
   .story:not(.story-statement):not(.story-ending) .story-copy h2,
@@ -213,6 +217,7 @@ button { font: inherit; }
 @media (max-width: 767px) {
   .story-track-google { height: auto; margin-bottom: 0; }
   .story-track-google > .story-google { position: relative; top: auto; height: 100svh; min-height: 580px; }
+  .story-google .story-white-layer { display: none; }
   .story-art { opacity: 1 !important; transform: none !important; border-radius: 0 !important; clip-path: none !important; }
   .story-art img { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   .story-copy h2, .story-credit { opacity: 1 !important; visibility: visible !important; transform: none !important; }
@@ -233,6 +238,7 @@ button { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .story-track-google { height: auto; margin-bottom: 0; }
   .story-track-google > .story-google { position: relative; top: auto; height: 100svh; min-height: 580px; }
+  .story-google .story-white-layer { display: none; }
   .story-art, .story-art img, .story-copy, .story-copy h2, .story-credit, .story-char { opacity: 1 !important; visibility: visible !important; transform: none !important; border-radius: 0 !important; clip-path: none !important; }
   .story-statement .story-char, .story-statement .story-copy h2 { color: #1d1e20 !important; }
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
