@@ -251,7 +251,7 @@ export default function App() {
             invalidateOnRefresh: true,
           },
         });
-        opening.set(whiteLayer, { scaleX: 0, transformOrigin: '50% 50%' }, 0);
+        opening.set(whiteLayer, { scaleX: 0, transformOrigin: '100% 50%' }, 0);
         opening.set(title, { autoAlpha: 0, y: 22, color: '#fff' }, 0);
         if (credit) opening.set(credit, { autoAlpha: 0, y: 16 }, 0);
         opening.to(title, { autoAlpha: 1, y: 0, duration: 0.15, ease: 'none' }, 0.25);
@@ -279,7 +279,7 @@ export default function App() {
               anticipatePin: 1,
               invalidateOnRefresh: true,
             },
-          }).fromTo(wipe, { xPercent: 0 }, { xPercent: 100, duration: 1, ease: 'none' }, 0);
+          }).fromTo(wipe, { yPercent: 0 }, { yPercent: 100, duration: 1, ease: 'none' }, 0);
           return;
         }
         const title = section.querySelector('.story-copy h2');

@@ -130,7 +130,7 @@ button { font: inherit; }
   .story:not(.story-statement):not(.story-ending) .story-credit { opacity: 0; visibility: hidden; transform: translate3d(0, 24px, 0); }
   .story-experian .story-copy h2,
   .story-experian .story-credit { opacity: 1 !important; visibility: visible !important; transform: none !important; }
-  .story-experian .story-white-layer { display: block; position: absolute; inset: 0; z-index: 5; background: #fff; transform: translateX(0); will-change: transform; }
+  .story-experian .story-white-layer { display: block; position: absolute; inset: 0; z-index: 5; background: #fff; will-change: transform; }
   .story-greenhouse .story-art img { clip-path: circle(25% at 50% 50%); }
   .story-honeywell .story-art img { clip-path: inset(0 0 25% 0); }
   .story-fender .story-art img { clip-path: circle(55% at 50% 50%); }
