@@ -251,12 +251,12 @@ export default function App() {
             invalidateOnRefresh: true,
           },
         });
-        opening.set(whiteLayer, { scaleX: 0, transformOrigin: '100% 50%' }, 0);
+        opening.set(whiteLayer, { rotationY: 90, transformOrigin: '0% 50%' }, 0);
         opening.set(title, { autoAlpha: 0, y: 22, color: '#fff' }, 0);
         if (credit) opening.set(credit, { autoAlpha: 0, y: 16 }, 0);
         opening.to(title, { autoAlpha: 1, y: 0, duration: 0.15, ease: 'none' }, 0.25);
         if (credit) opening.to(credit, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'none' }, 0.35);
-        opening.to(whiteLayer, { scaleX: 1, duration: 0.2, ease: 'power2.inOut' }, 0.7);
+        opening.to(whiteLayer, { rotationY: 0, duration: 0.2, ease: 'power2.inOut' }, 0.7);
         opening.to(title, { color: '#D1D5DB', autoAlpha: 0.32, yPercent: -5, duration: 0.2, ease: 'none' }, 0.72);
         opening.to(title, { autoAlpha: 0, yPercent: -12, duration: 0.1, ease: 'none' }, 0.9);
         if (credit) opening.to(credit, { autoAlpha: 0, y: -14, duration: 0.2, ease: 'none' }, 0.7);
