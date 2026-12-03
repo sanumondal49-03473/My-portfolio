@@ -290,7 +290,7 @@ export default function App() {
         const revealTarget = artwork;
         const imageReveal = {
           google: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
-          greenhouse: ['circle(25% at 50% 50%)', 'circle(150% at 50% 50%)'],
+          greenhouse: ['circle(0% at 50% 100%)', 'circle(150% at 50% 100%)'],
           honeywell: ['inset(0 0 25% 0)', 'inset(0 0 0 0)'],
           fender: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
         }[id];
@@ -309,7 +309,13 @@ export default function App() {
         });
         const playhead = { progress: 0 };
         tl.to(playhead, { progress: 1, duration: 10, ease: 'none' }, 0);
-        tl.set(title, { autoAlpha: id === 'point-of-view' ? 1 : 0, y: id === 'point-of-view' ? 0 : 24, x: 0, ...(id === 'point-of-view' ? { color: '#9CA3AF' } : {}) }, 0);
+        tl.set(title, {
+          autoAlpha: id === 'point-of-view' || id === 'greenhouse' ? 1 : 0,
+          y: id === 'point-of-view' || id === 'greenhouse' ? 0 : 24,
+          x: 0,
+          ...(id === 'point-of-view' ? { color: '#9CA3AF' } : {}),
+          ...(id === 'greenhouse' ? { color: '#D1D5DB' } : {}),
+        }, 0);
         if (credit) tl.set(credit, { autoAlpha: 0, y: 20 }, 0);
         const statementChars = id === 'point-of-view' ? title.querySelectorAll('.story-char') : [];
         if (statementChars.length) tl.set(statementChars, { autoAlpha: 0.35, color: '#9CA3AF' }, 0);

@@ -131,7 +131,7 @@ button { font: inherit; }
   .story-experian .story-copy h2,
   .story-experian .story-credit { opacity: 1 !important; visibility: visible !important; transform: none !important; }
   .story-experian .story-white-layer { display: block; position: absolute; inset: 0; z-index: 5; background: #fff; will-change: transform; }
-  .story-greenhouse .story-art img { clip-path: circle(25% at 50% 50%); }
+  .story-greenhouse .story-art img { clip-path: circle(0% at 50% 100%); }
   .story-honeywell .story-art img { clip-path: inset(0 0 25% 0); }
   .story-fender .story-art img { clip-path: circle(55% at 50% 50%); }
 }
