@@ -1,17 +1,16 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { ScrollToPlugin } from 'gsap/ScrollToPlugin';
 
-gsap.registerPlugin(ScrollTrigger, ScrollToPlugin);
+gsap.registerPlugin(ScrollTrigger);
 
 const scrollTimelines = {
-  google: { fixStart: 2800, fixEnd: 4800, titleAt: 3, exitAt: 6 },
-  'point-of-view': { fixStart: 3000, fixEnd: 6000, titleAt: 0.5, exitAt: 6 },
-  experian: { fixStart: 3000, fixEnd: 7000, titleAt: 2.5, exitAt: 7 },
-  greenhouse: { fixStart: 5000, fixEnd: 9700, titleAt: 3, exitAt: 8 },
-  honeywell: { fixStart: 5500, fixEnd: 7800, titleAt: 1.2, exitAt: 8 },
-  fender: { fixStart: 5500, fixEnd: 7800, titleAt: 3, exitAt: 8 },
+  google: { fixStart: 5500, fixEnd: 7800, titleAt: 3, exitAt: 7.5 },
+  'point-of-view': { fixStart: 2800, fixEnd: 4800, titleAt: 0.5, exitAt: 4.1 },
+  experian: { fixStart: 3000, fixEnd: 6000, titleAt: 2.5, exitAt: 5.7 },
+  greenhouse: { fixStart: 3000, fixEnd: 7000, titleAt: 3, exitAt: 6.8 },
+  honeywell: { fixStart: 5000, fixEnd: 9700, titleAt: 1.2, exitAt: 9.4 },
+  fender: { fixStart: 5500, fixEnd: 7800, titleAt: 3, exitAt: 7.5 },
 };
 
 const links = [
@@ -93,13 +92,58 @@ function DownCue({ target }) {
     const destination = document.getElementById(target);
     if (!destination) return;
     event.preventDefault();
+    const root = document.documentElement;
+    const previousScrollBehavior = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    const restoreScrollBehavior = () => { root.style.scrollBehavior = previousScrollBehavior; };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      destination.scrollIntoView({ behavior: 'auto' });
+      window.scrollTo(0, destination.getBoundingClientRect().top + window.scrollY);
+      restoreScrollBehavior();
       return;
     }
-    gsap.to(window, { duration: 1, ease: 'power1.inOut', scrollTo: { y: destination, autoKill: true } });
+    const scroll = { y: window.scrollY };
+    const destinationY = destination.getBoundingClientRect().top + window.scrollY;
+    const tween = gsap.to(scroll, {
+      y: destinationY,
+      duration: 1,
+      ease: 'power1.inOut',
+      onUpdate: () => window.scrollTo(0, scroll.y),
+      onComplete: () => {
+        const offset = destination.getBoundingClientRect().top;
+        if (Math.abs(offset) < 2) { restoreScrollBehavior(); return; }
+        const correction = { y: window.scrollY };
+        gsap.to(correction, {
+          y: window.scrollY + offset,
+          duration: 0.35,
+          ease: 'power1.inOut',
+          onUpdate: () => window.scrollTo(0, correction.y),
+          onComplete: restoreScrollBehavior,
+          onInterrupt: restoreScrollBehavior,
+        });
+      },
+      onInterrupt: restoreScrollBehavior,
+    });
+    return tween;
   };
   return <a className="down-cue" href={`#${target}`} aria-label="Scroll to next section" onClick={navigate}><span /></a>;
+}
+
+
+function StoryHeading({ story }) {
+  if (story.id !== 'point-of-view') return <h2>{story.title}</h2>;
+  return (
+    <h2 aria-label={story.title}>
+      <span className="story-char-layer" aria-hidden="true">
+        {story.title.split(/\s+/).map((word, wordIndex) => (
+          <span className="story-char-word" key={`${word}-${wordIndex}`}>
+            {Array.from(word, (character, charIndex) => (
+              <span className="story-char" key={`${character}-${charIndex}`}>{character}</span>
+            ))}
+          </span>
+        ))}
+      </span>
+    </h2>
+  );
 }
 
 function Story({ story, index }) {
@@ -109,7 +153,7 @@ function Story({ story, index }) {
       {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={index < 2 ? 'eager' : 'lazy'} /></div>}
       <div className="story-shade" aria-hidden="true" />
       <div className="story-copy">
-        <h2>{story.title}</h2>
+        <StoryHeading story={story} />
         {story.credit && <p className="story-credit">{story.credit}</p>}
         {story.id === 'the-beginning' && <a href="https://matthewsolis.com/portfolio/" className="see-work">See all work <span aria-hidden="true">→</span></a>}
       </div>
@@ -163,7 +207,14 @@ export default function App() {
         const shade = section.querySelector('.story-shade');
         const range = config.fixEnd - config.fixStart;
         const scrollDistance = Math.round(window.innerHeight * range / 1000);
-        const total = id === 'google' ? 9 : id === 'experian' ? 9 : id === 'greenhouse' ? 11 : 10;
+        const total = id === 'honeywell' ? 11 : 9;
+        const imageReveal = {
+          google: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
+          experian: ['inset(100% 0 0 0)', 'inset(0 0 0 0)'],
+          greenhouse: ['circle(25% at 50% 50%)', 'circle(150% at 50% 50%)'],
+          honeywell: ['inset(0 0 25% 0)', 'inset(0 0 0 0)'],
+          fender: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
+        }[id];
         const tl = gsap.timeline({
           defaults: { ease: 'power2.out' },
           scrollTrigger: {
@@ -176,18 +227,22 @@ export default function App() {
             invalidateOnRefresh: true,
           },
         });
-        tl.set(title, { autoAlpha: 0, y: id === 'point-of-view' ? 0 : 28, x: id === 'point-of-view' ? 200 : 0 }, 0);
+        tl.set(title, { autoAlpha: 0, y: id === 'point-of-view' ? 0 : id === 'honeywell' ? 200 : 20, x: id === 'point-of-view' ? 200 : 0 }, 0);
         if (credit) tl.set(credit, { autoAlpha: 0, y: 20 }, 0);
+        const statementChars = id === 'point-of-view' ? title.querySelectorAll('.story-char') : [];
+        if (statementChars.length) tl.set(statementChars, { autoAlpha: 0 }, 0);
         if (artwork) {
-          tl.set(artwork, { scale: id === 'google' ? 1.2 : 1.12, yPercent: 3 }, 0);
-          tl.to(artwork, { scale: 1, yPercent: 0, duration: total * 0.78, ease: 'none' }, 0);
+          tl.set(artwork, { scale: id === 'google' || id === 'fender' ? 1.2 : 1.12, yPercent: id === 'honeywell' ? 0 : 3, clipPath: imageReveal?.[0] ?? 'none' }, 0);
+          tl.to(artwork, { scale: 1, yPercent: 0, clipPath: imageReveal?.[1] ?? 'none', duration: total * 0.78, ease: 'none' }, 0);
         }
         if (shade) tl.fromTo(shade, { opacity: 0.35 }, { opacity: 0.85, duration: total * 0.72, ease: 'none' }, 0);
         tl.to(title, { autoAlpha: 1, y: 0, x: 0, duration: id === 'google' ? 1 : 3, ease: id === 'point-of-view' ? 'power4.out' : 'power2.out' }, config.titleAt);
+        if (statementChars.length) tl.to(statementChars, { autoAlpha: 1, duration: 0.5, ease: 'power3.inOut', stagger: 0.02 }, config.titleAt);
         if (credit) tl.to(credit, { autoAlpha: 1, y: 0, duration: 1, ease: 'power2.out' }, config.titleAt + 0.45);
         if (id === 'honeywell') {
-          tl.to(title, { xPercent: -100, autoAlpha: 0, duration: 2, ease: 'power2.inOut' }, 5.4);
-          tl.to(title, { xPercent: -50, autoAlpha: 0, duration: 1.5 }, 8);
+          tl.to(title, { xPercent: -100, duration: 2, ease: 'power2.inOut' }, 5.4);
+          tl.to(title, { xPercent: -50, color: '#e5e5e5', duration: 1.5 }, 8);
+          tl.to(title, { autoAlpha: 0, duration: 1.25 }, config.exitAt);
           if (credit) tl.to(credit, { autoAlpha: 0, duration: 0.8 }, 5.4);
         } else {
           tl.to(title, { autoAlpha: 0, y: id === 'point-of-view' ? -10 : -24, duration: 1.25 }, config.exitAt);
