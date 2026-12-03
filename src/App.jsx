@@ -32,9 +32,9 @@ const stories = [
     title: "Balancing business outcomes with delightful user experience",
   },
   {
-    id: 'experian', className: 'story-experian', image: '/assets/fraudnet.jpg',
+    id: 'experian', className: 'story-experian', image: '/assets/ecommerce-startup.webp',
     title: 'Launched an E-commerce startup from the ground up', credit: 'At Experian Fraud & Identity',
-    alt: 'Experian FraudNet portfolio project visual',
+    alt: 'Contactless payment terminal and e-commerce order management interface',
   },
   {
     id: 'greenhouse', className: 'story-greenhouse', image: '/assets/greenhouse-aerospace.png',
