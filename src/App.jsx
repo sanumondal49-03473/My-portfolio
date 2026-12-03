@@ -251,10 +251,9 @@ export default function App() {
             invalidateOnRefresh: true,
           },
         });
-        opening.set(whiteLayer, { scaleX: 1, transformOrigin: '50% 50%' }, 0);
+        opening.set(whiteLayer, { scaleX: 0, transformOrigin: '50% 50%' }, 0);
         opening.set(title, { autoAlpha: 0, y: 22, color: '#fff' }, 0);
         if (credit) opening.set(credit, { autoAlpha: 0, y: 16 }, 0);
-        opening.to(whiteLayer, { scaleX: 0, duration: 0.25, ease: 'none' }, 0);
         opening.to(title, { autoAlpha: 1, y: 0, duration: 0.15, ease: 'none' }, 0.25);
         if (credit) opening.to(credit, { autoAlpha: 1, y: 0, duration: 0.12, ease: 'none' }, 0.35);
         opening.to(whiteLayer, { scaleX: 1, duration: 0.2, ease: 'power2.inOut' }, 0.7);
@@ -393,7 +392,47 @@ export default function App() {
         context.revert();
       };
     });
-    return () => media.revert();
+    const googleTrack = document.querySelector('.story-track-google');
+    const googleBackground = document.querySelector('.story-google .story-background');
+    let expansionDelay;
+    let expansionTween;
+    let resetTween;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const scheduleBackgroundExpansion = () => {
+      expansionDelay?.kill();
+      resetTween?.kill();
+      expansionDelay = gsap.delayedCall(2, () => {
+        expansionTween = gsap.to(googleBackground, {
+          width: '80vw', height: '80svh', duration: 1.6,
+          ease: 'power2.in', overwrite: 'auto',
+        });
+      });
+    };
+    const backgroundTrigger = googleTrack && googleBackground && !reducedMotion
+      ? ScrollTrigger.create({
+        id: 'google-background-expansion',
+        trigger: googleTrack,
+        start: 'top 80%',
+        end: 'bottom top',
+        onEnter: scheduleBackgroundExpansion,
+        onEnterBack: scheduleBackgroundExpansion,
+        onLeaveBack: () => {
+          expansionDelay?.kill();
+          expansionTween?.kill();
+          resetTween = gsap.to(googleBackground, {
+            width: '60vw', height: '60svh', duration: 0.35,
+            ease: 'power1.out', overwrite: 'auto',
+          });
+        },
+      })
+      : null;
+    return () => {
+      backgroundTrigger?.kill();
+      expansionDelay?.kill();
+      expansionTween?.kill();
+      resetTween?.kill();
+      media.revert();
+    };
   }, []);
 
   useEffect(() => {
