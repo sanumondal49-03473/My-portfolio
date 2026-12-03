@@ -57,6 +57,85 @@ const stories = [
   },
 ];
 
+let activeSectionNavigation;
+
+function getSectionScrollPosition(id) {
+  const trigger = ScrollTrigger.getById(`story-${id}`);
+  const section = id === 'google' ? document.querySelector('.story-track-google') : document.getElementById(id);
+  if (trigger?.isActive) return trigger.start;
+  return section ? section.getBoundingClientRect().top + window.scrollY : 0;
+}
+
+function scrollToSection(id, event) {
+  event?.preventDefault();
+  const section = document.getElementById(id);
+  if (!section) return;
+
+  activeSectionNavigation?.cancel();
+  const hash = `#${id}`;
+  if (window.location.hash !== hash) window.history.pushState(null, '', hash);
+
+  const root = document.documentElement;
+  const previousScrollBehavior = root.style.scrollBehavior;
+  root.style.scrollBehavior = 'auto';
+  const finishImmediately = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (finishImmediately) {
+    window.scrollTo(0, getSectionScrollPosition(id));
+    root.style.scrollBehavior = previousScrollBehavior;
+    return;
+  }
+
+  const scroll = { y: window.scrollY };
+  let tween;
+  let correction;
+  let complete = false;
+  const cleanup = () => {
+    window.removeEventListener('wheel', cancel, true);
+    window.removeEventListener('touchstart', cancel, true);
+    window.removeEventListener('keydown', cancel, true);
+    root.style.scrollBehavior = previousScrollBehavior;
+    if (activeSectionNavigation?.cancel === cancel) activeSectionNavigation = null;
+  };
+  const cancel = () => {
+    if (!complete) {
+      complete = true;
+      tween?.kill();
+      correction?.kill();
+      cleanup();
+    }
+  };
+  const correctAndFinish = () => {
+    ScrollTrigger.update();
+    const offset = section.getBoundingClientRect().top;
+    if (Math.abs(offset) < 2) {
+      complete = true;
+      cleanup();
+      return;
+    }
+    correction = gsap.to(scroll, {
+      y: scroll.y + offset,
+      duration: 0.35,
+      ease: 'power1.inOut',
+      onUpdate: () => window.scrollTo(0, scroll.y),
+      onComplete: () => { complete = true; cleanup(); },
+      onInterrupt: cancel,
+    });
+  };
+
+  activeSectionNavigation = { cancel };
+  window.addEventListener('wheel', cancel, { capture: true, passive: true });
+  window.addEventListener('touchstart', cancel, { capture: true, passive: true });
+  window.addEventListener('keydown', cancel, true);
+  tween = gsap.to(scroll, {
+    y: getSectionScrollPosition(id),
+    duration: Math.min(1.8, Math.max(0.7, Math.abs(getSectionScrollPosition(id) - window.scrollY) / 8500 + 0.65)),
+    ease: 'power2.inOut',
+    onUpdate: () => window.scrollTo(0, scroll.y),
+    onComplete: correctAndFinish,
+    onInterrupt: cancel,
+  });
+}
+
 function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -74,51 +153,14 @@ function Header() {
         <span /><span />
       </button>
       <nav id="site-navigation" className={open ? 'navigation is-open' : 'navigation'} aria-label="Main navigation">
-        {links.map((item) => <a key={item.label} href={item.href} onClick={() => setOpen(false)}>{item.label}</a>)}
+        {links.map((item) => <a key={item.label} href={item.href} onClick={(event) => { setOpen(false); scrollToSection(item.href.slice(1), event); }}>{item.label}</a>)}
       </nav>
     </header>
   );
 }
 
 function DownCue({ target }) {
-  const navigate = (event) => {
-    const destination = document.getElementById(target);
-    if (!destination) return;
-    event.preventDefault();
-    const root = document.documentElement;
-    const previousScrollBehavior = root.style.scrollBehavior;
-    root.style.scrollBehavior = 'auto';
-    const restoreScrollBehavior = () => { root.style.scrollBehavior = previousScrollBehavior; };
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      window.scrollTo(0, destination.getBoundingClientRect().top + window.scrollY);
-      restoreScrollBehavior();
-      return;
-    }
-    const scroll = { y: window.scrollY };
-    const destinationY = destination.getBoundingClientRect().top + window.scrollY;
-    const tween = gsap.to(scroll, {
-      y: destinationY,
-      duration: 1,
-      ease: 'power1.inOut',
-      onUpdate: () => window.scrollTo(0, scroll.y),
-      onComplete: () => {
-        const offset = destination.getBoundingClientRect().top;
-        if (Math.abs(offset) < 2) { restoreScrollBehavior(); return; }
-        const correction = { y: window.scrollY };
-        gsap.to(correction, {
-          y: window.scrollY + offset,
-          duration: 0.35,
-          ease: 'power1.inOut',
-          onUpdate: () => window.scrollTo(0, correction.y),
-          onComplete: restoreScrollBehavior,
-          onInterrupt: restoreScrollBehavior,
-        });
-      },
-      onInterrupt: restoreScrollBehavior,
-    });
-    return tween;
-  };
-  return <a className="down-cue" href={`#${target}`} aria-label="Scroll to next section" onClick={navigate}><span /></a>;
+  return <a className="down-cue" href={`#${target}`} aria-label="Scroll to next section" onClick={(event) => scrollToSection(target, event)}><span /></a>;
 }
 
 
@@ -149,7 +191,7 @@ function Story({ story, index }) {
       <div className="story-copy">
         <StoryHeading story={story} />
         {story.credit && <p className="story-credit">{story.credit}</p>}
-        {story.id === 'the-beginning' && <a href="#experian" className="see-work">Explore projects <span aria-hidden="true">→</span></a>}
+        {story.id === 'the-beginning' && <a href="#experian" className="see-work" onClick={(event) => scrollToSection('experian', event)}>Explore projects <span aria-hidden="true">→</span></a>}
       </div>
       {index < stories.length - 1 && <DownCue target={stories[index + 1].id} />}
     </section>
@@ -200,6 +242,7 @@ export default function App() {
         const cue = googleSection.querySelector('.down-cue');
         const opening = gsap.timeline({
           scrollTrigger: {
+            id: 'story-google',
             trigger: googleTrack,
             start: 'top top',
             end: 'bottom bottom',
@@ -244,6 +287,7 @@ export default function App() {
         const tl = gsap.timeline({
           defaults: { ease: 'power2.out' },
           scrollTrigger: {
+            id: `story-${id}`,
             trigger: section,
             start: 'top top',
             end: () => `+=${Math.round(window.innerHeight * (config.scrollScreens - 1))}`,
@@ -377,7 +421,10 @@ export default function App() {
         <section className="intro-screen" id="home">
           <div className="intro-inner">
             <p className="intro-name reveal">Sanu Mondal</p>
-            <h1 className="intro-title reveal">I turn complex business<br />workflows into products<br />people use every day.</h1>
+            <h1 className="intro-title reveal">
+              <span className="intro-title-desktop">I turn complex business<br />workflows into products<br />people use every day.</span>
+              <span className="intro-title-mobile">I turn complex<br />business workflows<br />into products<br />people use every day.</span>
+            </h1>
           </div>
           <DownCue target="google" />
           <span className="intro-index">01 / 08</span>
