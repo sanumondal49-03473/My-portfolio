@@ -128,7 +128,9 @@ button { font: inherit; }
   .story-track-google .story-credit,
   .story:not(.story-statement):not(.story-ending) .story-copy h2,
   .story:not(.story-statement):not(.story-ending) .story-credit { opacity: 0; visibility: hidden; transform: translate3d(0, 24px, 0); }
-  .story-experian .story-art { transform: scale(.88); border-radius: 24px; }
+  .story-experian .story-copy h2,
+  .story-experian .story-credit { opacity: 1 !important; visibility: visible !important; transform: none !important; }
+  .story-experian .story-white-layer { display: block; position: absolute; inset: 0; z-index: 5; background: #fff; transform: translateX(0); will-change: transform; }
   .story-greenhouse .story-art img { clip-path: circle(25% at 50% 50%); }
   .story-honeywell .story-art img { clip-path: inset(0 0 25% 0); }
   .story-fender .story-art img { clip-path: circle(55% at 50% 50%); }
@@ -140,8 +142,12 @@ button { font: inherit; }
 .story-char-word { display: inline-block; white-space: nowrap; margin-right: .28em; }
 .story-char-word:last-child { margin-right: 0; }
 .story-char { display: inline-block; will-change: opacity; }
-.story-experian .story-art { background: #210041; }
-.story-experian { background: #210041; }
+.story-experian { background: transparent; }
+.story-experian .story-background { position: absolute; inset: 0; z-index: 0; background: #210041; }
+.story-experian .story-art { z-index: 1; background: transparent; }
+.story-experian .story-shade { z-index: 2; }
+.story-experian .story-copy { position: relative; z-index: 4; }
+.story-experian .down-cue { z-index: 4; }
 .story-experian .story-art img { object-fit: contain; object-position: center; }
 .story-greenhouse .story-art img { object-position: center 54%; }
 @media (min-width: 768px) {
@@ -218,6 +224,8 @@ button { font: inherit; }
   .story-track-google { height: auto; margin-bottom: 0; }
   .story-track-google > .story-google { position: relative; top: auto; height: 100svh; min-height: 580px; }
   .story-google .story-white-layer { display: none; }
+  .story-experian .story-white-layer { display: none; }
+  .story-experian .story-copy { opacity: 1 !important; transform: none !important; }
   .story-art { opacity: 1 !important; transform: none !important; border-radius: 0 !important; clip-path: none !important; }
   .story-art img { opacity: 1 !important; transform: none !important; clip-path: none !important; }
   .story-copy h2, .story-credit { opacity: 1 !important; visibility: visible !important; transform: none !important; }

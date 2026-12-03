@@ -186,9 +186,9 @@ function Story({ story, index }) {
   const timing = scrollTimelines[story.id];
   const section = (
     <section id={story.id} className={`story ${story.className}`} data-story={index + 1} data-scroll-timeline={timing ? `${timing.scrollScreens} screens` : undefined}>
-      {story.id === 'google' && <div className="story-background" aria-hidden="true" />}
+      {(story.id === 'google' || story.id === 'experian') && <div className="story-background" aria-hidden="true" />}
       {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={story.id === 'experian' || index < 2 ? 'eager' : 'lazy'} /></div>}
-      {story.id === 'google' && <div className="story-white-layer" aria-hidden="true" />}
+      {(story.id === 'google' || story.id === 'experian') && <div className="story-white-layer" aria-hidden="true" />}
       <div className="story-shade" aria-hidden="true" />
       <div className="story-copy">
         <StoryHeading story={story} />
@@ -267,16 +267,30 @@ export default function App() {
       Object.entries(scrollTimelines).forEach(([id, config]) => {
         const section = document.getElementById(id);
         if (!section) return;
+        if (id === 'experian') {
+          const wipe = section.querySelector('.story-white-layer');
+          gsap.timeline({
+            scrollTrigger: {
+              id: `story-${id}`,
+              trigger: section,
+              start: 'top top',
+              end: () => `+=${Math.round(window.innerHeight * (config.scrollScreens - 1))}`,
+              pin: true,
+              scrub: 0.45,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          }).fromTo(wipe, { xPercent: 0 }, { xPercent: 100, duration: 1, ease: 'none' }, 0);
+          return;
+        }
         const title = section.querySelector('.story-copy h2');
         const credit = section.querySelector('.story-credit');
         const artwork = section.querySelector('.story-art img');
         const shade = section.querySelector('.story-shade');
         const artFrame = section.querySelector('.story-art');
-        const preserveImageFrame = id === 'experian';
-        const revealTarget = preserveImageFrame ? null : artwork;
+        const revealTarget = artwork;
         const imageReveal = {
           google: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
-          experian: ['inset(100% 0 0 0)', 'inset(0 0 0 0)'],
           greenhouse: ['circle(25% at 50% 50%)', 'circle(150% at 50% 50%)'],
           honeywell: ['inset(0 0 25% 0)', 'inset(0 0 0 0)'],
           fender: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
@@ -301,12 +315,8 @@ export default function App() {
         const statementChars = id === 'point-of-view' ? title.querySelectorAll('.story-char') : [];
         if (statementChars.length) tl.set(statementChars, { autoAlpha: 0.35, color: '#9CA3AF' }, 0);
         if (artwork) {
-          tl.set(artwork, { scale: preserveImageFrame ? 1 : id === 'fender' ? 1.18 : 1.12, yPercent: 3 }, 0);
+          tl.set(artwork, { scale: id === 'fender' ? 1.18 : 1.12, yPercent: 3 }, 0);
           tl.to(artwork, { scale: 1, yPercent: 0, duration: 2.4, ease: 'none' }, 0);
-        }
-        if (preserveImageFrame && artFrame) {
-          tl.set(artFrame, { scale: 0.88, borderRadius: 24, transformOrigin: '50% 50%' }, 0);
-          tl.to(artFrame, { scale: 1, borderRadius: 0, duration: 2.4, ease: 'none' }, 0);
         }
         if (revealTarget) {
           tl.set(revealTarget, { clipPath: imageReveal?.[0] ?? 'none' }, 0);
@@ -391,6 +401,7 @@ export default function App() {
     media.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
       const context = gsap.context(() => {
         gsap.utils.toArray('.story').forEach((section) => {
+          if (section.id === 'experian') return;
           const copy = section.querySelector('.story-copy');
           if (!copy) return;
           gsap.fromTo(copy, { autoAlpha: 0, y: 16 }, {
