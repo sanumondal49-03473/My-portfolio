@@ -122,7 +122,8 @@ button { font: inherit; }
 .story-char-word { display: inline-block; white-space: nowrap; margin-right: .28em; }
 .story-char-word:last-child { margin-right: 0; }
 .story-char { display: inline-block; will-change: opacity; }
-.story-experian .story-art img { object-position: center 46%; }
+.story-experian .story-art { background: #210041; }
+.story-experian .story-art img { object-fit: contain; object-position: center; }
 .story-greenhouse .story-art img { object-position: center 54%; }
 .story-honeywell .story-art img { object-position: center center; }
 .story-fender .story-art img { object-position: center center; }

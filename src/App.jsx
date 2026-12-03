@@ -38,12 +38,12 @@ const stories = [
   },
   {
     id: 'greenhouse', className: 'story-greenhouse', image: '/assets/greenhouse-aerospace.png',
-    title: 'Launched an aerospace start up from the ground up', credit: 'at Honeywell Greenhouse Ventures',
+    title: 'Build and launch a fully functional product for tuition and coaching centres using AI-powered development tools.', credit: 'at Honeywell Greenhouse Ventures',
     alt: 'Aerospace venture product interface and aircraft imagery',
   },
   {
     id: 'honeywell', className: 'story-honeywell', image: '/assets/honeywell-aerospace.png',
-    title: 'Helped international airlines manage flight operations', credit: 'At Honeywell Aerospace',
+    title: 'Helping building Ai design workflow system for companies', credit: 'At Honeywell Aerospace',
     alt: 'Honeywell aerospace flight operations product visual',
   },
   {
@@ -150,7 +150,7 @@ function Story({ story, index }) {
   const timing = scrollTimelines[story.id];
   return (
     <section id={story.id} className={`story ${story.className}`} data-story={index + 1} data-scroll-timeline={timing ? `${timing.fixStart}-${timing.fixEnd}` : undefined}>
-      {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={index < 2 ? 'eager' : 'lazy'} /></div>}
+      {story.image && <div className="story-art"><img src={story.image} alt={story.alt} loading={story.id === 'experian' || index < 2 ? 'eager' : 'lazy'} /></div>}
       <div className="story-shade" aria-hidden="true" />
       <div className="story-copy">
         <StoryHeading story={story} />
@@ -208,6 +208,7 @@ export default function App() {
         const range = config.fixEnd - config.fixStart;
         const scrollDistance = Math.round(window.innerHeight * range / 1000);
         const total = id === 'honeywell' ? 11 : 9;
+        const preserveImageFrame = id === 'experian';
         const imageReveal = {
           google: ['circle(55% at 50% 50%)', 'circle(150% at 50% 50%)'],
           experian: ['inset(100% 0 0 0)', 'inset(0 0 0 0)'],
@@ -232,8 +233,8 @@ export default function App() {
         const statementChars = id === 'point-of-view' ? title.querySelectorAll('.story-char') : [];
         if (statementChars.length) tl.set(statementChars, { autoAlpha: 0 }, 0);
         if (artwork) {
-          tl.set(artwork, { scale: id === 'google' || id === 'fender' ? 1.2 : 1.12, yPercent: id === 'honeywell' ? 0 : 3, clipPath: imageReveal?.[0] ?? 'none' }, 0);
-          tl.to(artwork, { scale: 1, yPercent: 0, clipPath: imageReveal?.[1] ?? 'none', duration: total * 0.78, ease: 'none' }, 0);
+          tl.set(artwork, { scale: preserveImageFrame ? 1 : id === 'google' || id === 'fender' ? 1.2 : 1.12, yPercent: id === 'honeywell' ? 0 : 3, clipPath: preserveImageFrame ? 'none' : imageReveal?.[0] ?? 'none' }, 0);
+          tl.to(artwork, { scale: 1, yPercent: 0, clipPath: preserveImageFrame ? 'none' : imageReveal?.[1] ?? 'none', duration: total * 0.78, ease: 'none' }, 0);
         }
         if (shade) tl.fromTo(shade, { opacity: 0.35 }, { opacity: 0.85, duration: total * 0.72, ease: 'none' }, 0);
         tl.to(title, { autoAlpha: 1, y: 0, x: 0, duration: id === 'google' ? 1 : 3, ease: id === 'point-of-view' ? 'power4.out' : 'power2.out' }, config.titleAt);
